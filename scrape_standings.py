@@ -266,16 +266,18 @@ def scrape_standings():
         )
         time.sleep(5)
 
-        # Division and category first: they survive a season change, and the
-        # region dropdown only appears once both are set. Region resets on a
-        # season change, so it goes last. It is missing entirely for a season
-        # with no standings posted yet, and on 2026-11-02 it was also missing
-        # for one run while the page served the East table, so a missing
-        # dropdown gets a second pass before the run gives up on it.
+        # Season first. Since 2026-11-26 a season change resets the division and
+        # category to the site's defaults (U10 AAA), which used to survive it,
+        # so the season is applied before them. Then division and category; the
+        # region dropdown only appears once both are set and defaults to East,
+        # so it goes last. It is missing entirely for a season with no standings
+        # posted yet, and on 2026-11-02 it was also missing for one run while
+        # the page served the East table, so a missing dropdown gets a second
+        # pass before the run gives up on it.
         for attempt in (1, 2):
+            select_season(driver, config.SEASON)
             select_option(driver, "ddlDiv", config.DIVISION)
             select_option(driver, "ddlCat", config.CATEGORY_VALUE)
-            select_season(driver, config.SEASON)
             filters["region_applied"] = select_option(driver, "ddlRegion", config.REGION)
             if filters["region_applied"]:
                 break
